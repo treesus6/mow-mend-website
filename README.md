@@ -5,7 +5,7 @@ Owner-operated yard maintenance and small home/property repair website for **MOW
 ## Business Identity
 - **Business Name:** MOW & MEND LLC
 - **Phone / Text:** (360) 889-8046
-- **Email:** treevanderveer@gmail.com
+- **Email:** info@mowandmendllc.com
 - **WA Contractor Registration:** `MOWMEM*741QZ`
 - **Service Area:** Clark County, Washington (Vancouver, Hazel Dell, Salmon Creek, Orchards, Five Corners, Camas, Ridgefield, Battle Ground, La Center, Brush Prairie)
 

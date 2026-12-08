@@ -7,14 +7,14 @@ export const BUSINESS_INFO = {
   phoneDisplay: '(360) 889-8046',
   phoneHref: 'tel:+13608898046',
   smsHref: 'sms:+13608898046',
-  email: 'treevanderveer@gmail.com',
-  emailHref: 'mailto:treevanderveer@gmail.com',
+  email: 'info@mowandmendllc.com',
+  emailHref: 'mailto:info@mowandmendllc.com',
   contractorRegistration: 'MOWMEM*741QZ',
   licensedContractorLabel: 'Licensed WA Contractor · Reg. MOWMEM*741QZ',
   contractorRegistrationNote:
     'Licensed WA Contractor · Washington State Contractor Registration: MOWMEM*741QZ.',
   locationDisplay: 'Vancouver, Washington',
-  regionSummary: 'Serving Clark County, Washington residential homes, rentals, and small properties.',
+  regionSummary: 'Serving Clark County, Washington homeowners, rental properties, property managers, and small businesses. One-time projects and recurring property maintenance available.',
   oregonExclusionNote:
     'Focused exclusively on Clark County, Washington. We do not advertise or perform Oregon construction services.',
   serviceAreas: [

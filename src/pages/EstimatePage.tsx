@@ -65,7 +65,7 @@ export function EstimatePage({ initialService = '', onNavigate }: EstimatePagePr
             </div>
             <ul className="space-y-2 text-xs text-[#3D423E] leading-relaxed list-disc pl-4">
               <li>Take one wide shot showing access (driveway, side gate, or slope).</li>
-              <li>Take one closer shot of the problem area (rotted post, faucet valve, or moss).</li>
+              <li>Take one closer shot of the problem area (rotted post, loose hinge, or moss).</li>
               <li>For debris hauling, include one photo showing the full pile size.</li>
             </ul>
             <p className="pt-2 border-t border-[#ECE8DC] text-xs font-medium text-[#141715] leading-relaxed">

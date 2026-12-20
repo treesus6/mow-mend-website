@@ -29,7 +29,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryMeta[] = [
     key: 'handyman-repairs',
     label: 'Handyman & Property Repairs',
     tagline:
-      'Fences, posts, gates, decks, carpentry, drywall, interior painting, faucets, toilets, cabinets, doors, and assembly.',
+      'Fences, posts, gates, decks, carpentry, drywall, interior painting, cabinets, doors, and assembly.',
   },
   {
     key: 'additional',
@@ -300,31 +300,6 @@ export const SERVICES: ServiceDefinition[] = [
     ],
     scopeBoundaries:
       'Non-structural carpentry, drywall patching, and interior painting only—no major structural framing or remodel engineering.',
-  }),
-  buildService({
-    id: 'faucet-toilet-plumbing-fixtures',
-    number: '10',
-    slug: 'faucet-toilet-fixture-repairs',
-    title: 'Faucet Replacement, Toilet Repairs & Plumbing Fixtures',
-    shortTitle: 'Faucets & Toilet Fixtures',
-    category: 'handyman-repairs',
-    categoryLabel: 'Handyman & Property Repairs',
-    oneLiner:
-      'Like-for-like bath and kitchen sink faucet swaps, toilet flapper/fill-valve fixes, toilet installs, and minor fixture work.',
-    pricingKey: 'faucetBath',
-    included: [
-      'Bath and kitchen sink faucet swaps and braided supply-line connections',
-      'Running toilet fixes—flapper, fill valve, flush handle, and wax-ring/seat swaps',
-      'Complete like-for-like toilet removal and replacement on intact floor flanges',
-      'Showerhead swaps, P-trap/drain-stopper swaps, and sink-edge silicone caulking',
-    ],
-    helpfulInfoForEstimate: [
-      'Photo of the current sink faucet or toilet and under-sink shutoff valves',
-      'Confirmation that existing shutoff valves turn off completely',
-      'Whether you already purchased the new faucet or toilet',
-    ],
-    scopeBoundaries:
-      'Minor like-for-like fixture swaps and hardware repairs only—we do not hold a specialty plumbing contractor license for re-piping, water heaters, sewer, or gas lines.',
   }),
   buildService({
     id: 'handyman-hardware-assembly',

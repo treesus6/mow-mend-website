@@ -44,29 +44,31 @@ function createMockResponse() {
 }
 
 describe('MOW & MEND LLC Business, Services & Pricing Invariants', () => {
-  it('exposes accurate public contact info, 4 service categories, 13 services, and pricing rules', () => {
-    expect(BUSINESS_INFO.phoneDisplay).toBe('(360) 889-8046');
-    expect(BUSINESS_INFO.email).toBe('treevanderveer@gmail.com');
+  it('exposes accurate public contact info, 4 service categories, 12 services, and pricing rules', () => {
+    expect(BUSINESS_INFO.phoneDisplay).toBe('(360) 723-7607');
+    expect(BUSINESS_INFO.phoneHref).toBe('tel:+13607237607');
+    expect(BUSINESS_INFO.smsHref).toBe('sms:+13607237607');
+    expect(BUSINESS_INFO.email).toBe('info@mowandmendllc.com');
     expect(BUSINESS_INFO.contractorRegistration).toBe('MOWMEM*741QZ');
     expect(BUSINESS_INFO.locationDisplay).toBe('Vancouver, Washington');
     expect(BUSINESS_INFO.serviceAreas.length).toBe(10);
 
     expect(SERVICE_CATEGORIES.length).toBe(4);
-    expect(SERVICES.length).toBe(13);
+    expect(SERVICES.length).toBe(12);
 
     const allServiceText = SERVICES.map(
       (s) => `${s.title} ${s.oneLiner} ${s.included.join(' ')} ${s.priceLabel}`
     )
       .join(' ')
       .toLowerCase();
-    expect(allServiceText).toContain('faucet');
-    expect(allServiceText).toContain('toilet');
+    expect(allServiceText).not.toContain('faucet');
+    expect(allServiceText).not.toContain('toilet');
     expect(allServiceText).toContain('cabinet');
     expect(allServiceText).toContain('drywall');
     expect(allServiceText).toContain('deadbolt');
     expect(allServiceText).toContain('holiday');
 
-    expect(Object.keys(PRICING_CONFIG.entries).length).toBe(23);
+    expect(Object.keys(PRICING_CONFIG.entries).length).toBe(19);
 
     // Changed entries (Nov 23 market-checked prices)
     expect(PRICING_CONFIG.entries.leafCleanup.startingDisplay).toBe(
@@ -89,20 +91,7 @@ describe('MOW & MEND LLC Business, Services & Pricing Invariants', () => {
     expect(PRICING_CONFIG.entries.handymanSkilledCarpentry.startingDisplay).toBe(
       'Starting at $85 / hr (2-hour minimum)'
     );
-    expect(PRICING_CONFIG.entries.faucetBath.startingDisplay).toBe(
-      'Starting at $175 labor (faucet extra)'
-    );
-    expect(PRICING_CONFIG.entries.faucetBath.notes).toContain('from $140');
-    expect(PRICING_CONFIG.entries.faucetBath.notes).toContain('from $300');
-    expect(PRICING_CONFIG.entries.faucetBath.notes).toContain('$40 add-on / $75 alone');
-
-    expect(PRICING_CONFIG.entries.faucetKitchen.startingDisplay).toBe(
-      'Starting at $200 labor (faucet extra)'
-    );
-    expect(PRICING_CONFIG.entries.toiletRepair.startingDisplay).toBe('Starting at $140');
-    expect(PRICING_CONFIG.entries.toiletInstall.startingDisplay).toBe(
-      'Starting at $225 labor (toilet extra)'
-    );
+    expect(JSON.stringify(PRICING_CONFIG.entries)).not.toMatch(/faucet|toilet|plumbing fixtures/i);
     expect(PRICING_CONFIG.entries.furnitureAssembly.startingDisplay).toBe(
       '$65–$200 typical / item'
     );
@@ -154,13 +143,13 @@ describe('Estimate Input Validation & Multi-Select Services', () => {
     preferredContact: 'text',
     services: [
       'Lawn Mowing, Edging & Trimming',
-      'Plumbing Fixtures & Leak Fixes',
+      'Fence, Post, Gate & Deck Repairs',
     ],
-    serviceType: 'Lawn Mowing, Edging & Trimming, Plumbing Fixtures & Leak Fixes',
+    serviceType: 'Lawn Mowing, Edging & Trimming, Fence, Post, Gate & Deck Repairs',
     streetAddress: '4120 NE 78th St',
     city: 'Vancouver',
     zipCode: '98665',
-    description: 'Front and backyard mowing plus kitchen faucet replacement.',
+    description: 'Front and backyard mowing plus repairing the fence gate.',
     debrisHauling: 'no',
     preferredDate: '2026-12-01',
     preferredTimeframe: 'Morning (8:00 AM – 12:00 PM)',
@@ -174,7 +163,7 @@ describe('Estimate Input Validation & Multi-Select Services', () => {
       ...validPayload,
       services: [
         'Lawn Mowing, Edging & Trimming',
-        'Plumbing Fixtures & Leak Fixes',
+        'Fence, Post, Gate & Deck Repairs',
         'lawn mowing, edging & trimming',
       ],
     });
@@ -183,10 +172,10 @@ describe('Estimate Input Validation & Multi-Select Services', () => {
     expect(res.sanitized.city).toBe('Vancouver');
     expect(res.sanitized.services).toEqual([
       'Lawn Mowing, Edging & Trimming',
-      'Plumbing Fixtures & Leak Fixes',
+      'Fence, Post, Gate & Deck Repairs',
     ]);
     expect(res.sanitized.serviceType).toBe(
-      'Lawn Mowing, Edging & Trimming, Plumbing Fixtures & Leak Fixes'
+      'Lawn Mowing, Edging & Trimming, Fence, Post, Gate & Deck Repairs'
     );
   });
 
@@ -240,12 +229,13 @@ describe('Estimate Input Validation & Multi-Select Services', () => {
 });
 
 describe('Estimate Form Multi-Select & Confirmation Rendering', () => {
-  it('renders all 13 services as multi-select checkboxes and lists all selected services on confirmation', () => {
+  it('renders all 12 services as multi-select checkboxes and lists all selected services on confirmation', () => {
     const formHtml = renderToStaticMarkup(
       React.createElement(CatalogProvider, null, React.createElement(EstimateForm))
     );
     const checkboxMatches = formHtml.match(/name="services"/g) ?? [];
-    expect(checkboxMatches.length).toBe(13);
+    expect(checkboxMatches.length).toBe(12);
+    expect(formHtml).not.toMatch(/faucet|toilet/i);
     for (const svc of SERVICES) {
       expect(formHtml).toContain(svc.title.replace(/&/g, '&amp;'));
     }
@@ -258,11 +248,11 @@ describe('Estimate Form Multi-Select & Confirmation Rendering', () => {
           customerName: 'Jordan Taylor',
           services: [
             'Lawn Mowing, Edging & Trimming',
-            'Plumbing Fixtures & Leak Fixes',
+            'Fence, Post, Gate & Deck Repairs',
             'Gutter Cleaning',
           ],
           serviceType:
-            'Lawn Mowing, Edging & Trimming, Plumbing Fixtures & Leak Fixes, Gutter Cleaning',
+            'Lawn Mowing, Edging & Trimming, Fence, Post, Gate & Deck Repairs, Gutter Cleaning',
           city: 'Vancouver',
           preferredContact: 'text',
           preferredTimeframe: 'Morning (8:00 AM – 12:00 PM)',
@@ -277,7 +267,7 @@ describe('Estimate Form Multi-Select & Confirmation Rendering', () => {
     expect(confirmationHtml).toContain('MM-2026-4821');
     expect(confirmationHtml).toContain('Requested Services (3)');
     expect(confirmationHtml).toContain('Lawn Mowing, Edging &amp; Trimming');
-    expect(confirmationHtml).toContain('Plumbing Fixtures &amp; Leak Fixes');
+    expect(confirmationHtml).toContain('Fence, Post, Gate &amp; Deck Repairs');
     expect(confirmationHtml).toContain('Gutter Cleaning');
   });
 });

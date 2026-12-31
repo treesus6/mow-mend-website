@@ -29,7 +29,6 @@ interface HomePageProps {
 const FEATURED_SERVICE_IDS = [
   'lawn-mowing',
   'pressure-washing',
-  'faucet-toilet-plumbing-fixtures',
   'handyman-hardware-assembly',
   'fence-gate-deck-repairs',
   'holiday-lights',
@@ -45,10 +44,6 @@ const HOME_PRICING_KEYS: PricingKey[] = [
   'gutterCleaning',
   'fenceGateRepair',
   'fencePostReplacement',
-  'faucetBath',
-  'faucetKitchen',
-  'toiletRepair',
-  'toiletInstall',
   'handymanGeneral',
   'handymanSkilledCarpentry',
   'drywallPatching',
@@ -103,7 +98,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
                 <p className="text-base sm:text-lg text-[#D8D4C8] max-w-2xl leading-relaxed">
                   Owner-operated mowing, brush clearing, pressure washing, and gutter cleaning—plus
-                  everyday handyman repairs like sink faucet swaps, cabinet hardware, drywall
+                  everyday handyman repairs like cabinet hardware, drywall
                   patching, interior painting, doors, locks, and fences across Clark County.
                 </p>
 
@@ -391,7 +386,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onClick={() => onNavigate('/services')}
               className="inline-flex items-center gap-1.5 text-sm font-bold text-[#141715] hover:text-[#B8520A] cursor-pointer"
             >
-              <span>View full 23-line price guide</span>
+              <span>View full {Object.keys(PRICING_CONFIG.entries).length}-line price guide</span>
               <ArrowRight className="w-4 h-4 text-[#E86F14]" />
             </button>
           </div>
@@ -460,7 +455,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   },
                   {
                     title: 'Yard maintenance plus handyman repairs',
-                    body: 'Knock out blackberry brush, a leaning fence post, and a leaky bathroom faucet in one coordinated plan.',
+                    body: 'Knock out blackberry brush, a leaning fence post, and loose cabinet hinges in one coordinated plan.',
                   },
                   {
                     title: 'Clear written scopes & honest pricing',

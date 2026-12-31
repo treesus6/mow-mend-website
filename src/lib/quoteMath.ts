@@ -3,7 +3,12 @@ import type {
   QuoteLineItem,
 } from '../types/estimate.ts';
 
-export const DEFAULT_WA_SALES_TAX_PERCENT = 8.7;
+// Never infer a rate from the business address or coerce a blank input to zero.
+export function parseVerifiedTaxRate(input: string, confirmed: boolean): number | null {
+  if (!confirmed || !/^\d+(?:\.\d+)?$/.test(input.trim())) return null;
+  const rate = Number(input);
+  return Number.isFinite(rate) && rate >= 0 && rate <= 25 ? rate : null;
+}
 
 export function formatCents(cents: number): string {
   const value = Number.isFinite(cents) ? cents / 100 : 0;
@@ -57,8 +62,10 @@ export function computeQuoteTotals(
   }
 
   const subtotalCents = laborCents + materialsCents + disposalCents + haulAwayCents;
-  const cleanRate = Math.max(0, Math.min(25, Number(taxRatePercent) || 0));
-  const taxCents = Math.round(subtotalCents * (cleanRate / 100));
+  if (!Number.isFinite(taxRatePercent) || taxRatePercent < 0 || taxRatePercent > 25) {
+    throw new Error('Enter a valid sales tax rate between 0 and 25 percent.');
+  }
+  const taxCents = Math.round(subtotalCents * (taxRatePercent / 100));
   const totalCents = subtotalCents + taxCents;
   const depositRequiredCents =
     totalCents === 0 ? 0 : Math.min(totalCents, Math.max(5000, Math.round(totalCents * 0.5)));

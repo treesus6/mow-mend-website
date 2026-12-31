@@ -438,7 +438,7 @@ export function EstimateForm({ initialService = '', onNavigate }: EstimateFormPr
       let msg =
         err instanceof Error
           ? err.message
-          : 'Could not save your estimate request. Please try again or call/text (360) 889-8046.';
+          : 'Could not save your estimate request. Please try again or call/text (360) 723-7607.';
       if (msg.startsWith('{') && msg.includes('"operationType"')) {
         try {
           const parsed = JSON.parse(msg) as { error?: string; path?: string };
@@ -758,7 +758,7 @@ export function EstimateForm({ initialService = '', onNavigate }: EstimateFormPr
             rows={4}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Tell us what needs mowing, washing, or fixing—e.g., swap kitchen sink faucet, fix loose cabinet hinges, patch drywall, repair sagging fence gate, or mow and edge yard."
+            placeholder="Tell us what needs mowing, washing, or fixing—e.g., fix loose cabinet hinges, patch drywall, repair sagging fence gate, or mow and edge yard."
             className="w-full px-3.5 py-2.5 rounded-lg border border-[#CFCBC0] bg-[#FAF8F4] text-sm text-[#141715] focus:outline-none focus:ring-2 focus:ring-[#E86F14]"
           />
           {fieldErrors.description && (

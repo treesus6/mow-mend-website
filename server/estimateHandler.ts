@@ -136,7 +136,7 @@ export async function handleEstimateValidationRequest(req: Request, res: Respons
     if (!rate.allowed) {
       res.status(429).json({
         ok: false,
-        error: `Too many estimate requests from your connection. Please try again in ${rate.retryAfterSeconds} seconds or call/text (360) 889-8046 directly.`,
+        error: `Too many estimate requests from your connection. Please try again in ${rate.retryAfterSeconds} seconds or call/text (360) 723-7607 directly.`,
         fieldErrors: {},
       });
       return;

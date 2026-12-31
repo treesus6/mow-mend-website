@@ -24,7 +24,7 @@ function getPageSeo(pathname: string): { title: string; description: string } {
     return {
       title: 'MOW & MEND LLC | Lawn Care & Handyman Services in Vancouver, WA',
       description:
-        'Owner-operated yard maintenance, cleanups, pressure washing, fence repairs, and small home projects in Vancouver & Clark County, WA. Call or text (360) 889-8046.',
+        'Owner-operated yard maintenance, cleanups, pressure washing, fence repairs, and small home projects in Vancouver & Clark County, WA. Call or text (360) 723-7607.',
     };
   }
   if (pathname === '/services') {
@@ -40,7 +40,7 @@ function getPageSeo(pathname: string): { title: string; description: string } {
     if (service) {
       return {
         title: `${service.title} in Vancouver, WA | MOW & MEND LLC`,
-        description: `${service.oneLiner} Serving Vancouver and Clark County, WA. Request a custom estimate or call/text (360) 889-8046.`,
+        description: `${service.oneLiner} Serving Vancouver and Clark County, WA. Request a custom estimate or call/text (360) 723-7607.`,
       };
     }
   }
@@ -74,7 +74,7 @@ function getPageSeo(pathname: string): { title: string; description: string } {
   }
   if (pathname === '/contact') {
     return {
-      title: 'Contact MOW & MEND LLC | Call or Text (360) 889-8046',
+      title: 'Contact MOW & MEND LLC | Call or Text (360) 723-7607',
       description:
         'Call, text, or email MOW & MEND LLC in Vancouver, WA for yard maintenance, cleanups, pressure washing, and small home repairs.',
     };

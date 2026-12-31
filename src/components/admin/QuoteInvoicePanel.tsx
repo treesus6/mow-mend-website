@@ -3,7 +3,7 @@ import { Check, Copy, FileText, Loader2, Plus, Receipt, Save, Trash2 } from 'luc
 import { useCatalog } from '../../context/CatalogContext.tsx';
 import { deleteLeadQuoteDocument, saveLeadQuoteDocument } from '../../lib/firebase.ts';
 import {
-  DEFAULT_WA_SALES_TAX_PERCENT,
+  parseVerifiedTaxRate,
   computeQuoteTotals,
   dollarsToCents,
   formatCents,
@@ -44,7 +44,8 @@ export function QuoteInvoicePanel({
   const [kind, setKind] = useState<QuoteDocumentKind>('estimate');
   const [status, setStatus] = useState<QuoteDocumentStatus>('draft');
   const [docNumber, setDocNumber] = useState(`EST-${lead.requestId}`);
-  const [taxRatePercent, setTaxRatePercent] = useState(String(DEFAULT_WA_SALES_TAX_PERCENT));
+  const [taxRatePercent, setTaxRatePercent] = useState('');
+  const [confirmedTaxContext, setConfirmedTaxContext] = useState<string | null>(null);
   const [notes, setNotes] = useState(
     '50% deposit ($50 minimum) required to book; remaining balance due upon completion.'
   );
@@ -68,9 +69,14 @@ export function QuoteInvoicePanel({
   const [error, setError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const taxContext = JSON.stringify([lead.requestId, lead.streetAddress, lead.city, lead.zipCode, kind, taxRatePercent]);
+  const enteredRate = parseVerifiedTaxRate(taxRatePercent, true);
+  const verifiedRate = parseVerifiedTaxRate(taxRatePercent, confirmedTaxContext === taxContext);
+  // A zero-rate calculation is only used for the subtotal preview. Without
+  // confirmation the tax-inclusive amounts are hidden and cannot be saved.
   const totals = useMemo(
-    () => computeQuoteTotals(lineItems, Number(taxRatePercent) || 0),
-    [lineItems, taxRatePercent]
+    () => computeQuoteTotals(lineItems, verifiedRate ?? 0),
+    [lineItems, verifiedRate]
   );
 
   const startNewDocument = (nextKind: QuoteDocumentKind) => {
@@ -81,7 +87,8 @@ export function QuoteInvoicePanel({
     setKind(nextKind);
     setStatus(nextKind === 'invoice' ? 'invoiced' : 'draft');
     setDocNumber(`${prefix}-${lead.requestId}${suffix}`);
-    setTaxRatePercent(String(DEFAULT_WA_SALES_TAX_PERCENT));
+    setTaxRatePercent('');
+    setConfirmedTaxContext(null);
     setMessage('');
     setError('');
   };
@@ -92,6 +99,7 @@ export function QuoteInvoicePanel({
     setStatus(docRecord.status);
     setDocNumber(docRecord.docNumber);
     setTaxRatePercent(String(docRecord.taxRatePercent));
+    setConfirmedTaxContext(null);
     setNotes(docRecord.notes);
     setLineItems(docRecord.lineItems.map((item) => ({ ...item })));
     setMessage('');
@@ -105,10 +113,11 @@ export function QuoteInvoicePanel({
     setKind('invoice');
     setStatus('invoiced');
     setDocNumber(`INV-${lead.requestId}${suffix}`);
-    setTaxRatePercent(String(estimate.taxRatePercent));
+    setTaxRatePercent('');
+    setConfirmedTaxContext(null);
     setNotes(estimate.notes);
     setLineItems(estimate.lineItems.map((item) => ({ ...item })));
-    setMessage('Invoice draft pre-filled from estimate—review and click Save Invoice.');
+    setMessage('Invoice draft pre-filled. Check the applicable tax rate again for this billing period before saving.');
     setError('');
   };
 
@@ -195,6 +204,10 @@ export function QuoteInvoicePanel({
       setError('Add at least one line item before saving.');
       return;
     }
+    if (verifiedRate === null) {
+      setError('Confirm the applicable sales tax rate for the job address and billing period before saving.');
+      return;
+    }
     const cleanItems = lineItems.map((item) => ({
       ...item,
       description: item.description.trim() || `${item.category} item`,
@@ -217,7 +230,7 @@ export function QuoteInvoicePanel({
         disposalCents: totals.disposalCents,
         haulAwayCents: totals.haulAwayCents,
         subtotalCents: totals.subtotalCents,
-        taxRatePercent: Number(taxRatePercent) || 0,
+        taxRatePercent: verifiedRate,
         taxCents: totals.taxCents,
         totalCents: totals.totalCents,
         depositRequiredCents: totals.depositRequiredCents,
@@ -256,6 +269,9 @@ export function QuoteInvoicePanel({
   };
 
   const handleCopySummary = async (q: QuoteDocumentRecord) => {
+    if (q.status === 'draft' && !window.confirm(
+      `Before copying this draft, confirm that its stored ${q.taxRatePercent}% rate is correct for the job address and applicable billing period. If not, edit the draft and verify the rate first.`
+    )) return;
     const lines = [
       `MOW & MEND LLC — Written ${q.kind === 'estimate' ? 'Estimate' : 'Invoice'}`,
       `Document #: ${q.docNumber} | Lead Ref: ${q.requestId}`,
@@ -408,6 +424,7 @@ export function QuoteInvoicePanel({
               onChange={(e) => {
                 const next = e.target.value as QuoteDocumentKind;
                 setKind(next);
+                setConfirmedTaxContext(null);
                 if (!editingDocId) {
                   setDocNumber(`${next === 'estimate' ? 'EST' : 'INV'}-${lead.requestId}`);
                 }
@@ -453,9 +470,24 @@ export function QuoteInvoicePanel({
               min="0"
               max="25"
               value={taxRatePercent}
-              onChange={(e) => setTaxRatePercent(e.target.value)}
+              onChange={(e) => {
+                setTaxRatePercent(e.target.value);
+                setConfirmedTaxContext(null);
+              }}
+              placeholder="Enter verified rate"
+              aria-label="WA sales tax rate"
               className="w-full px-3 py-2 rounded-lg border border-[#CFCBC0] bg-white text-xs sm:text-sm font-mono"
             />
+            <p className="mt-1 text-xs text-[#535B55]">
+              Job: {lead.streetAddress}, {lead.city}, WA {lead.zipCode}. Confirm the applicable billing period using the{' '}
+              <a href="https://dor.wa.gov/TaxRateLookup" target="_blank" rel="noopener noreferrer" className="underline">WA DOR address lookup</a>.
+              Enter 0 only when no sales tax applies. For rate changes during a contract, verify the treatment of each billing period.
+            </p>
+            <label className="mt-2 flex items-start gap-2 text-xs text-[#3E453F]">
+              <input type="checkbox" checked={verifiedRate !== null} disabled={enteredRate === null}
+                onChange={(e) => setConfirmedTaxContext(e.target.checked ? taxContext : null)} />
+              <span>I verified this rate for the job address and applicable billing period.</span>
+            </label>
           </div>
         </div>
 
@@ -597,20 +629,20 @@ export function QuoteInvoicePanel({
             <span>{formatCents(totals.subtotalCents)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-[#535B55]">WA Sales Tax ({taxRatePercent || 0}%)</span>
-            <span>{formatCents(totals.taxCents)}</span>
+            <span className="text-[#535B55]">WA Sales Tax{verifiedRate === null ? ' (unconfirmed)' : ` (${verifiedRate}%)`}</span>
+            <span>{verifiedRate === null ? 'Pending confirmation' : formatCents(totals.taxCents)}</span>
           </div>
           <div className="flex justify-between pt-1.5 border-t border-[#D4D0C5] text-sm font-bold text-[#161917]">
             <span>Total</span>
-            <span>{formatCents(totals.totalCents)}</span>
+            <span>{verifiedRate === null ? 'Pending confirmation' : formatCents(totals.totalCents)}</span>
           </div>
           <div className="flex justify-between text-[#B8520A] font-semibold">
             <span>Standard Booking Deposit (50%, $50 min.)</span>
-            <span>{formatCents(totals.depositRequiredCents)}</span>
+            <span>{verifiedRate === null ? 'Pending confirmation' : formatCents(totals.depositRequiredCents)}</span>
           </div>
           <div className="flex justify-between text-[#143326] font-semibold">
             <span>Balance Due on Completion</span>
-            <span>{formatCents(totals.balanceDueOnCompletionCents)}</span>
+            <span>{verifiedRate === null ? 'Pending confirmation' : formatCents(totals.balanceDueOnCompletionCents)}</span>
           </div>
         </div>
 
@@ -631,7 +663,7 @@ export function QuoteInvoicePanel({
 
         <button
           type="button"
-          disabled={saving}
+          disabled={saving || verifiedRate === null}
           onClick={handleSaveDocument}
           className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] bg-[#143326] text-[#F8F7F3] text-xs sm:text-sm font-semibold rounded-lg hover:bg-[#1B4332] disabled:opacity-50 cursor-pointer"
         >

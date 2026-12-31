@@ -161,7 +161,7 @@ export async function createAppServer(options?: { skipVite?: boolean }) {
       const message =
         err instanceof Error && err.message
           ? err.message
-          : 'Unexpected server error. Please try again or call (360) 889-8046.';
+          : 'Unexpected server error. Please try again or call (360) 723-7607.';
       console.error('Express error middleware caught:', err);
       res.status(statusCode).json({
         ok: false,

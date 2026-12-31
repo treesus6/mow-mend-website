@@ -334,13 +334,11 @@ export function ServicesPage({ slug, onNavigate }: ServicesPageProps) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 text-sm text-[#232724]">
           {[
-            'Kitchen & bathroom sink faucet swaps',
             'Cabinet hinges, misaligned doors & drawer slides',
             'Sticking interior/exterior doors & weatherstripping',
             'Doorknob, deadbolt & lock hardware replacements',
             'Drywall hole patches & interior room painting',
             'Tub, shower, sink & baseboard caulking',
-            'Showerheads, toilet flappers, fill valves & installs',
             'Stud-mounted shelving, blinds, curtain rods & TVs',
             'Baseboard, trim, fascia & minor carpentry repairs',
             'Flat-pack furniture assembly & storage racks',
@@ -447,9 +445,8 @@ export function ServicesPage({ slug, onNavigate }: ServicesPageProps) {
       <section className="bg-white border border-[#D6D1C4] rounded-xl p-6 text-sm text-[#3D423E] leading-relaxed">
         <strong className="text-[#141715]">Work Scope &amp; Licensing Notice:</strong>{' '}
         {BUSINESS_INFO.legalName} ({BUSINESS_INFO.licensedContractorLabel}) handles yard
-        maintenance, exterior cleaning, fence/gate/deck repairs, like-for-like plumbing fixture
-        swaps, and permitted general handyman maintenance across Clark County, WA. We do not
-        perform electrical circuit wiring, regulated plumbing re-piping or water heaters, chemical
+        maintenance, exterior cleaning, fence/gate/deck repairs, and general handyman maintenance
+        across Clark County, WA. We do not offer plumbing, electrical work, chemical
         pesticide application, or structural remodeling.
       </section>
     </div>

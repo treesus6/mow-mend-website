@@ -7,6 +7,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createAppServer } from '../server.ts';
 import { EstimateConfirmation, EstimateForm } from '../src/components/EstimateForm.tsx';
+import { QuoteInvoicePanel } from '../src/components/admin/QuoteInvoicePanel.tsx';
+import type { EstimateRequestRecord } from '../src/types/estimate.ts';
 import { BUSINESS_INFO } from '../src/config/business.ts';
 import { PRICING_CONFIG } from '../src/config/pricing.ts';
 import { CatalogProvider, mergeCatalogOverrides } from '../src/context/CatalogContext.tsx';
@@ -14,7 +16,7 @@ import { SERVICE_CATEGORIES, SERVICES } from '../src/data/services.ts';
 import { COMPLETED_JOB_PHOTOS } from '../src/data/projects.ts';
 import {
   computeQuoteTotals,
-  DEFAULT_WA_SALES_TAX_PERCENT,
+  parseVerifiedTaxRate,
   findScheduleSlotConflict,
   normalizeSlotKey,
 } from '../src/lib/quoteMath.ts';
@@ -424,7 +426,7 @@ describe('Admin Dashboard Quote Math, 6-Stage Pipeline & Double-Booking Preventi
           amountCents: 3500,
         },
       ],
-      DEFAULT_WA_SALES_TAX_PERCENT
+      8.7 // Explicit fixture rate, not a default
     );
 
     expect(totals.laborCents).toBe(12000);
@@ -455,6 +457,40 @@ describe('Admin Dashboard Quote Math, 6-Stage Pipeline & Double-Booking Preventi
     );
     expect(smallJob.depositRequiredCents).toBe(5000);
     expect(smallJob.balanceDueOnCompletionCents).toBe(1000);
+  });
+
+  it('renders a new quote with no default rate, no final total and saving disabled', () => {
+    const lead = {
+      requestId: 'TEST-1', customerName: 'Synthetic lead', serviceType: 'Fence repair',
+      streetAddress: 'Test address', city: 'Vancouver', zipCode: '98660',
+    } as EstimateRequestRecord;
+    const html = renderToStaticMarkup(React.createElement(QuoteInvoicePanel, {
+      lead, quotes: [], expenses: [], totalPaidCents: 0, onQuotesChanged: async () => {},
+    }));
+    expect(html).toContain('aria-label="WA sales tax rate"');
+    expect(html).toMatch(/<input[^>]*aria-label="WA sales tax rate"[^>]*value=""/);
+    expect(html).toContain('Pending confirmation');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>[^]*?Save Estimate/);
+  });
+
+  it('rejects unconfirmed, missing or invalid tax rates rather than silently using zero', () => {
+    expect(parseVerifiedTaxRate('9', false)).toBeNull();
+    for (const value of ['', ' ', 'Infinity', '9e0', '-1', '26', '0x9']) {
+      expect(parseVerifiedTaxRate(value, true)).toBeNull();
+    }
+    expect(parseVerifiedTaxRate('0', true)).toBe(0);
+    for (const rate of [NaN, Infinity, -1, 26]) {
+      expect(() => computeQuoteTotals([], rate)).toThrow(/tax rate/i);
+    }
+  });
+
+  it('calculates explicit verified rates for different billing periods and locations', () => {
+    const items = [{ id: 'fake', category: 'Labor' as const, description: 'Test only', quantity: 1, unitPriceCents: 50000, amountCents: 50000 }];
+    for (const [input, expected] of [['8.9', 4450], ['9.0', 4500], ['8.8', 4400], ['0', 0]] as const) {
+      const rate = parseVerifiedTaxRate(input, true);
+      expect(rate).not.toBeNull();
+      expect(computeQuoteTotals(items, rate!).taxCents).toBe(expected);
+    }
   });
 
   it('prevents double-booking the same day/time slot across different leads while allowing same-lead updates', () => {
